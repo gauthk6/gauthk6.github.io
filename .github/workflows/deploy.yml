@@ -49,4 +49,7 @@ jobs:
         id: deployment
         uses: actions/deploy-pages@v4
 
-
+      # Tell Bing and other IndexNow search engines that the page changed. Never fails the deploy.
+      - name: Notify IndexNow
+        continue-on-error: true
+        run: curl -sS --max-time 20 -w '%{http_code}\n' "https://api.indexnow.org/indexnow?url=https://gauthk6.github.io/&key=631646a95d03c9070aceb702bc74e75d"
