@@ -13,7 +13,7 @@ export const wait = (ms) => new Promise((r) => setTimeout(r, ms))
 /** Run `play` the first time `el` is mostly on screen. */
 export const whenSeen = (el, play) => {
   const io = new IntersectionObserver(([e]) => {
-    if (e.isIntersecting) { io.disconnect(); play() }
+    if (e.isIntersecting && e.intersectionRatio >= 0.45) { io.disconnect(); play() }
   }, { threshold: 0.45 })
   io.observe(el)
 }

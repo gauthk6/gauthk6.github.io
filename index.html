@@ -4,14 +4,14 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Gautham Kishore, Member of Technical Staff at Bodhium Labs</title>
-    <meta name="description" content="Gautham Kishore builds simulations of how AI engines read and use the web at Bodhium Labs in San Francisco. Research on vision-language models and code translation." />
+    <meta name="description" content="Gautham Kishore in San Francisco. Work at Bodhium Labs, research on vision and code translation, and a few favorite records, films and books." />
     <link rel="canonical" href="https://gauthk6.github.io/" />
     <meta name="robots" content="max-image-preview:large" />
     <meta name="google-site-verification" content="q3SvSP5vNEW2eGYAzLD3w8CeoPC00ox-KPSZPcVUXik" />
     <meta name="msvalidate.01" content="7BCAA3CE56AFE19967BCF42BD42143AB" />
     <meta property="og:site_name" content="Gautham Kishore" />
     <meta property="og:title" content="Gautham Kishore" />
-    <meta property="og:description" content="Gautham Kishore builds simulations of how AI engines read and use the web at Bodhium Labs in San Francisco. Research on vision-language models and code translation." />
+    <meta property="og:description" content="Gautham Kishore in San Francisco. Work at Bodhium Labs, research on vision and code translation, and a few favorite records, films and books." />
     <meta property="og:type" content="profile" />
     <meta property="profile:first_name" content="Gautham" />
     <meta property="profile:last_name" content="Kishore" />
@@ -29,7 +29,9 @@
     <link rel="stylesheet" href="/src/style.css" />
     <script>
       // Start with the photo closed so it can open; undone after 4s in case the main script never runs.
-      if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+      let seen = false
+      try { seen = sessionStorage.getItem('shelf-opened') === '1' } catch {}
+      if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
         document.documentElement.classList.add('opening')
         setTimeout(() => document.documentElement.classList.remove('opening'), 4000)
       }
@@ -69,7 +71,7 @@
             "alternateName": "gauthk6",
             "url": "https://gauthk6.github.io/",
             "image": "https://gauthk6.github.io/images/gautham-kishore.webp",
-            "description": "Gautham Kishore builds simulations of how AI engines read and use the web at Bodhium Labs.",
+            "description": "Gautham Kishore builds AI search simulators at Bodhium Labs.",
             "jobTitle": "Member of Technical Staff",
             "worksFor": {
               "@type": "Organization",
@@ -259,13 +261,11 @@
           <nav aria-label="Main">
             <a href="#work">Work</a>
             <a href="#about">About</a>
-            <a href="#background">Background</a>
             <a href="#contact">Contact</a>
           </nav>
           <h1><span>Gautham</span> <span>Kishore</span></h1>
           <div class="intro">
             <p class="role">Member of Technical Staff at <a href="https://www.bodhiumlabs.com/">Bodhium Labs</a></p>
-            <p>I build simulations of how AI engines read and use the web, so brands can test their content before they publish it.</p>
             <ul class="links">
               <li><a href="mailto:gauthk6@gmail.com">Email</a></li>
               <li><a href="https://github.com/gauthk6">GitHub</a></li>
@@ -283,7 +283,7 @@
             alt="A shelf with books, records, two film tickets, a tennis ball, a basketball and a research notebook"
           />
           <div class="echo" aria-hidden="true" data-nosnippet>
-            <div class="nav"><span>Work</span><span>About</span><span>Background</span><span>Contact</span></div>
+            <div class="nav"><span>Work</span><span>About</span><span>Contact</span></div>
             <div class="h1"><span>Gautham</span> <span>Kishore</span></div>
           </div>
         </div>
@@ -297,9 +297,9 @@
         <article>
           <div class="copy">
             <p class="meta">Bodhium Labs, 2025 to now</p>
-            <h3>Simulating how AI engines use the web</h3>
-            <p>When you ask an AI engine a question, it searches the web, reasons over retrieved results and decides which brands to mention. We simulate that whole process, so a brand can test a page and see how the answers shift before it goes live.</p>
-            <p>I also build agents that research, plan and write content, and test it against the simulations as they go.</p>
+            <h3>Simulating AI search</h3>
+            <p>What would ChatGPT recommend if the web looked a little different?</p>
+            <p>I build simulators of AI search engines at Bodhium Labs. We use them to run counterfactual experiments, testing how changes to the web might influence an AI’s answers before anyone publishes them.</p>
             <p class="out"><a href="https://www.bodhiumlabs.com/">Visit Bodhium Labs</a></p>
           </div>
           <figure class="plate" id="fig-search">
@@ -312,48 +312,39 @@
           <div class="copy">
             <p class="meta">Findings of ACL 2025, UC San Diego</p>
             <h3><a href="https://arxiv.org/abs/2506.21876">Do Vision-Language Models Have Internal World Models?</a></h3>
-            <p>We tested whether 15 vision-language models understand how the physical world works, one basic skill at a time. Even the best had striking gaps. Some tended to believe that blue objects move faster than green ones.</p>
+            <p>We tested 15 vision-language models on basic physics. One weird finding was that some models tended to think blue objects moved faster than green ones.</p>
             <p class="out"><a href="https://arxiv.org/abs/2506.21876">arXiv</a><a href="https://wm-abench.maitrix.org/">Benchmark</a></p>
           </div>
           <figure class="plate" id="fig-world">
-            <svg viewBox="0 0 640 500" role="img" aria-label="A blue ball and a green ball rolling along two parallel tracks from different starting points."></svg>
-            <figcaption>
-              <span data-note aria-live="polite">Which ball is faster?</span>
-              <span class="choices"><button type="button" data-pick="blue">Blue</button><button type="button" data-pick="green">Green</button><button type="button" data-pick="same">Same speed</button><button type="button" data-next>Next round</button></span>
-            </figcaption>
+            <svg viewBox="0 0 640 460" role="img" aria-label="Illustration of color bias. In both races the top ball travels 6 metres and the bottom ball 3 metres in two seconds. The AI picks blue both times, so it gets the second race wrong."></svg>
+            <div class="playback">
+              <button type="button" data-replay>Replay</button>
+              <input type="range" min="0" max="200" step="1" value="0" aria-label="Time in the race" />
+              <span data-time>0.0 s</span>
+            </div>
+            <figcaption>In both races, the top ball is twice as fast. Swap the colors and the AI picks the slower ball.</figcaption>
           </figure>
         </article>
 
         <article>
           <div class="copy">
             <p class="meta">ECAI 2024, Georgia Tech</p>
-            <h3><a href="https://arxiv.org/abs/2306.06755">CoTran: translating code with a compiler in the loop</a></h3>
-            <p>A language model can translate a program into code that looks right but doesn’t run. CoTran trains the model with feedback from a compiler and from symbolic execution, so it learns to write code that compiles and behaves like the original.</p>
+            <h3><a href="https://arxiv.org/abs/2306.06755">CoTran: translating code between languages</a></h3>
+            <p>Code can compile and still get lost in translation. We used reinforcement learning to train a code translator, rewarding it when the translated program behaved like the original.</p>
             <p class="out"><a href="https://arxiv.org/abs/2306.06755">arXiv</a></p>
           </div>
           <figure class="plate" id="fig-code">
-            <div class="code">
-              <div><p>Python</p><pre>def half(n):
-  return n // 2</pre></div>
-              <div><p data-attempt>Java, attempt 3</p><pre>int half(int n) {
-  return <span data-expr>Math.floorDiv(n, 2);</span>
-}</pre></div>
-              <div class="checks">
-                <p>Does it compile? <b data-compiles data-state="yes">Yes</b></p>
-                <p>Same answers as the Python? <b data-matches data-state="yes">Yes</b></p>
-                <table>
-                  <thead><tr><th scope="col">Input</th><th scope="col">Python</th><th scope="col">Java</th></tr></thead>
-                  <tbody>
-                    <tr data-state="yes"><th scope="row">half(8)</th><td>4</td><td>4</td></tr>
-                    <tr data-state="yes"><th scope="row">half(5)</th><td>2</td><td>2</td></tr>
-                    <tr data-state="yes"><th scope="row">half(−5)</th><td>−3</td><td>−3</td></tr>
-                  </tbody>
-                </table>
-              </div>
+            <div class="translation">
+              <p class="task">Python <span aria-hidden="true">→</span> Java</p>
+              <p>Get the last player in the lineup.</p>
+              <div class="lineup" aria-label="Players in order"><span>Roger</span><span>Rafa</span><span>Serena</span></div>
+              <div class="program"><span>Python original</span><code>players[-1]</code><strong>Serena</strong></div>
+              <div class="program"><span data-version>Java translation</span><code data-expr>players[-1]</code><strong data-result>Error</strong></div>
+              <p class="explain" aria-live="polite">In Python, −1 means the last player. Java accepts the code, but crashes when it tries to look up player −1.</p>
             </div>
             <figcaption>
-              <span data-note aria-live="polite">Now the Java behaves like the Python.</span>
-              <button type="button" data-act>Try again</button>
+              <span data-note>Compiles, but fails</span>
+              <button type="button" data-act>Fix translation</button>
             </figcaption>
           </figure>
         </article>
@@ -364,26 +355,14 @@
           <img src="/images/gautham-kishore.webp" width="920" height="1150" loading="lazy" alt="Gautham Kishore in a blue shirt and backwards cap, standing by a river below a rock face" />
           <div>
             <h2 id="about-title">About</h2>
-            <p class="lead">I like problems where an answer can look right and still be wrong.</p>
-            <p>Most of my work has been about telling the two apart: checking translated code with a compiler, testing whether vision models understand motion, and now measuring how closely a simulated answer matches the real one.</p>
-            <p>I studied mathematics and computer science at UC San Diego, and I live in San Francisco.</p>
+            <p class="lead">I’m Gautham. I live in San Francisco and studied math and computer science at UC San Diego.</p>
+            <p>I captained my high school tennis team, which might explain the racket demo. I also play basketball and root for the Warriors and the 49ers.</p>
           </div>
         </div>
       </section>
 
-      <section class="path wrap" id="background" aria-labelledby="background-title">
-        <h2 id="background-title">Background</h2>
-        <ol>
-          <li><span class="when">2025 to now</span><h3>Bodhium Labs</h3><p>Member of Technical Staff</p></li>
-          <li><span class="when">2024 to 2026</span><h3>UC San Diego, MixLab</h3><p>Research Assistant</p></li>
-          <li><span class="when">2022 to 2026</span><h3>UC San Diego</h3><p>B.S. in Mathematics–Computer Science</p></li>
-          <li><span class="when">2024 to 2025</span><h3>Legion Technologies</h3><p>Data Science and ML Intern</p></li>
-          <li><span class="when">2021 to 2023</span><h3>Georgia Tech</h3><p>Machine Learning Research Intern</p></li>
-        </ol>
-      </section>
-
       <section class="off wrap" aria-labelledby="off-title">
-        <h2 id="off-title">Things I return to</h2>
+        <h2 id="off-title">A few favorites</h2>
         <div class="trio">
           <figure>
             <img src="/images/music-800.webp" srcset="/images/music-800.webp 800w, /images/music.webp 1448w" sizes="(max-width: 800px) 100vw, 32vw" width="1448" height="1086" loading="lazy" alt="A row of records beside a turntable" />
@@ -401,17 +380,14 @@
       </section>
     </main>
 
-    <footer id="contact">
-      <img src="/images/court-800.webp" srcset="/images/court-800.webp 800w, /images/court.webp 1448w" sizes="100vw" width="1448" height="1086" loading="lazy" alt="A tennis player on a green court in low evening light" />
+    <footer id="contact" aria-label="Contact">
       <div class="wrap">
-        <h2>Say hello</h2>
         <div class="mail"><a href="mailto:gauthk6@gmail.com">gauthk6@gmail.com</a><button type="button" data-copy="gauthk6@gmail.com" aria-live="polite">Copy address</button></div>
-        <p>I’m always up for tennis, basketball, or talking about the Warriors and 49ers.</p>
         <ul class="links">
           <li><a href="https://github.com/gauthk6">GitHub</a></li>
           <li><a href="https://www.linkedin.com/in/gauthk6/">LinkedIn</a></li>
           <li><a href="https://scholar.google.com/citations?user=H1P1W_cAAAAJ&amp;hl=en">Scholar</a></li>
-          <li><a href="#top">Back to top</a></li>
+          <li><a href="#top">Back to top <span aria-hidden="true">↑</span></a></li>
         </ul>
       </div>
     </footer>

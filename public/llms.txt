@@ -1,10 +1,10 @@
 # Gautham Kishore
 
-> Gautham Kishore is a Member of Technical Staff at Bodhium Labs in San Francisco, building simulations of how AI engines read and use the web.
+> Gautham Kishore is a Member of Technical Staff at Bodhium Labs in San Francisco, building AI search simulators.
 
 ## Work
 
-- [Simulating how AI engines use the web](https://www.bodhiumlabs.com/): Bodhium Labs, 2025 to now. Simulations that let brands test a page and see how AI answers shift before it goes live, and agents that research, plan and write content.
+- [Simulating AI search](https://www.bodhiumlabs.com/): Bodhium Labs, 2025 to now. Replaying AI searches to test how edits to a page affect recommendations before publication.
 - [Do Vision-Language Models Have Internal World Models? Towards an Atomic Evaluation](https://arxiv.org/abs/2506.21876): Findings of ACL 2025. Tests 15 vision-language models on basic skills for understanding the physical world. [Benchmark](https://wm-abench.maitrix.org/).
 - [CoTran: An LLM-based Code Translator using Reinforcement Learning with Feedback from Compiler and Symbolic Execution](https://arxiv.org/abs/2306.06755): ECAI 2024. Trains a language model to translate code that compiles and behaves like the original.
 

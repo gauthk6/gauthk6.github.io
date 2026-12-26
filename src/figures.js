@@ -1,12 +1,10 @@
 import { $, add, calm, clamp, engine, jump, locate, spring, tween, wait, whenSeen } from './motion.js'
 
 const linear = (t) => t
-const inOut = (t) => t * t * (3 - 2 * t)
 
 /* Search: rewrite a vague line on a page and see which brands the AI recommends. The racket's specs are real; its page wording and all counts are invented. */
 {
   const fig = $('#fig-search'), svg = $('svg', fig), note = $('[data-note]', fig), another = $('[data-act]', fig)
-  const mouse = matchMedia('(hover: hover)').matches
   const US = 'Wilson'
   const lines = [
     { vague: ['Easy to swing.'], exact: ['Weighs 280 g,', 'light for a beginner.'] },
@@ -20,7 +18,7 @@ const inOut = (t) => t * t * (3 - 2 * t)
     { ask: 'Which racket is easiest on my elbow?', about: 'comfort', gain: [1, 2, 4], rivals: { Yonex: 8, Babolat: 5, Head: 4 } },
   ]
   const ordinal = ['1st', '2nd', '3rd', 'last']
-  let q = 0, touched = false, status = `${mouse ? 'Click' : 'Tap'} a line to make it specific.`
+  let q = 0, touched = false, status = 'Choose a line to make it specific.'
 
   /** Score every brand; what Wilson gains, the others lose. */
   const tally = (on) => {
@@ -91,11 +89,12 @@ const inOut = (t) => t * t * (3 - 2 * t)
 
   /** Outline the answers a rewrite would win, before making it. */
   const preview = (l) => {
+    const gain = l && questions[q].gain[l.i]
     const n = l && !l.on ? us.n + questions[q].gain[l.i] : 0
     us.dots.forEach((d, i) => d.classList.toggle('maybe', i >= us.n && i < n))
     note.textContent = !l ? status
-      : l.on ? 'Click to make it vague again.'
-      : `Rewriting this would add ${questions[q].gain[l.i]}.`
+      : l.on ? 'Undo this edit.'
+      : `Wilson would appear in ${gain} more ${gain === 1 ? 'answer' : 'answers'}.`
   }
 
   const type = async (l, to) => {
@@ -106,11 +105,11 @@ const inOut = (t) => t * t * (3 - 2 * t)
       while (a || b) {
         if (b) b = b.slice(0, -3); else a = a.slice(0, -3)
         set(a, b)
-        await wait(14)
+        await wait(10)
         if (me !== l.job) return false
       }
       const whole = to.join('\n')
-      for (let i = 1; i <= whole.length; i++) {
+      for (let i = 1; i < whole.length; i += 2) {
         const [x, y = ''] = whole.slice(0, i).split('\n')
         set(x, y)
         await wait(15)
@@ -140,7 +139,12 @@ const inOut = (t) => t * t * (3 - 2 * t)
     us.dots.forEach((d) => d.classList.remove('maybe'))
   }
 
+  for (const event of ['pointerenter', 'pointerdown', 'focusin']) {
+    fig.addEventListener(event, () => { touched = true }, { once: true })
+  }
   for (const l of lines) {
+    l.el.addEventListener('focus', () => { if (l.el.matches(':focus-visible')) preview(l) })
+    l.el.addEventListener('blur', () => preview())
     l.el.addEventListener('click', () => { touched = true; flip(l) })
     l.el.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' && e.key !== ' ') return
@@ -168,219 +172,103 @@ const inOut = (t) => t * t * (3 - 2 * t)
   draw(true)
   if (!calm.matches) whenSeen(fig, async () => {
     await wait(1600)
-    if (!touched) flip(lines[0]) // make one edit, to show what editing does
+    if (!touched && !calm.matches && !fig.matches(':hover, :focus-within')) flip(lines[0]) // make one edit, to show what editing does
   })
 }
 
-/* World models: three races. The replay marks each ball at equal moments, like a strobe photo. */
+/* Both examples share a clock and lane speeds. The picks illustrate the
+   paper's reported bias, not a live inference or a specific trial. */
 {
-  const fig = $('#fig-world'), svg = $('svg', fig), note = $('[data-note]', fig), next = $('[data-next]', fig)
-  const picks = [...fig.querySelectorAll('[data-pick]')]
-  const R = 28, BEATS = 5, TIME = 2400
-  // blue and green: [start, distance covered in the same time]
-  const rounds = [
-    { blue: [68, 382], green: [190, 382], answer: 'same', verdict: 'Equal gaps, so equal speed', yes: 'Right. Some models pick blue.', no: (p) => `Same speed. Some models pick blue${p === 'blue' ? ' too' : ''}.` },
-    { blue: [220, 290], green: [68, 442], answer: 'green', verdict: 'Wider gaps, so green is faster', yes: 'Right. Green started behind.', no: () => 'It’s green. It started behind.' },
-    { blue: [68, 400], green: [212, 310], answer: 'blue', verdict: 'Wider gaps, so blue is faster', yes: 'Right. Green had a head start.', no: () => 'It’s blue. Green had a head start.' },
-  ]
-  const title = add(svg, 'text', { x: 40, y: 58, class: 'quiet' })
-  const gems = rounds.map((_, i) => add(svg, 'path', { d: `M${548 + i * 22} 42l8 8l-8 8l-8 -8Z`, class: 'score' }))
-  const marks = add(svg, 'g')
-  const verdict = add(svg, 'text', { x: 320, y: 268, 'text-anchor': 'middle', class: 'fade' })
-  const hint = add(svg, 'text', { x: 320, y: 458, 'text-anchor': 'middle', class: 'quiet fade' }, 'Drag a ball to check')
-  let round = 0, score = 0, at = 0, run = 0, phase = 'ask'
-
-  const balls = ['blue', 'green'].map((name, i) => {
-    const y = 160 + i * 190, color = `var(--${name})`
-    add(svg, 'path', { class: 'floor', d: `M40 ${y + R + 1}H600` })
-    const el = add(svg, 'g', { class: 'ball' })
-    add(el, 'circle', { r: R + 14, style: 'fill:transparent' })
-    add(el, 'circle', { r: R + 5, class: 'halo' })
-    add(el, 'circle', { r: R, style: `fill:${color}` })
-    return { name, y, color, el, spin: add(el, 'path', { d: `M0 ${-R}V${R}`, class: 'spoke' }) }
+  const fig = $('#fig-world'), svg = $('svg', fig)
+  const slider = $('input', fig), clock = $('[data-time]', fig), replay = $('[data-replay]', fig)
+  const start = 64, unit = 72, duration = 2000
+  let run = 0, at = 0
+  add(svg,'text',{x:40,y:45,class:'instruction'},'Which ball is faster?')
+  add(svg,'text',{x:600,y:44,class:'quiet','text-anchor':'end'},'Illustration')
+  add(svg,'path',{d:'M40 257H600',class:'floor'})
+  const balls = ['Blue on top', 'Colors swapped'].flatMap((label, race) => {
+    const y = 97 + race * 198
+    add(svg,'text',{x:40,y,class:'quiet'},label)
+    add(svg,'text',{x:600,y,'text-anchor':'end',class:race ? 'wrong' : 'right'},
+      race ? 'AI picks blue · wrong' : 'AI picks blue · correct')
+    for (let i = 0; i <= 6; i++) {
+      const x = start + unit * i
+      add(svg,'path',{d:`M${x} ${y+22}v122`,class:i ? 'guide' : 'guide start'})
+    }
+    return [6,3].map((metres,lane) => {
+      const cy = y + 51 + lane * 66
+      const color = lane === race ? 'var(--blue)' : 'var(--green)'
+      add(svg,'path',{d:`M${start} ${cy}h${unit*6}`,class:'floor'})
+      const trail = add(svg,'line',{x1:start,y1:cy,y2:cy,stroke:color,class:'trail'})
+      const ball = add(svg,'g',{class:'ball'})
+      add(ball,'circle',{r:32,fill:'transparent'})
+      add(ball,'circle',{r:27,class:'halo'})
+      add(ball,'circle',{r:21,fill:color})
+      const spoke = add(ball,'path',{d:'M0 -21V21',class:'spoke'})
+      const distance = add(svg,'text',{x:600,y:cy+8,'text-anchor':'end',class:'distance'})
+      return {ball,spoke,trail,metres,cy,distance}
+    })
   })
-  svg.append(verdict, hint)
-
-  const place = (t) => {
+  function place(t) {
     at = t
-    for (const b of balls) {
-      const [from, far] = rounds[round][b.name]
-      b.el.setAttribute('transform', `translate(${from + far * t} ${b.y})`)
-      b.spin.setAttribute('transform', `rotate(${(far * t / R) * (180 / Math.PI)})`)
-    }
+    balls.forEach(({ball,spoke,trail,metres,cy,distance}) => {
+      const d = unit * metres * t
+      ball.setAttribute('transform',`translate(${start + d} ${cy})`)
+      spoke.setAttribute('transform',`rotate(${d / 21 * 180 / Math.PI})`)
+      trail.setAttribute('x2',start + d)
+      distance.textContent = +(metres*t).toFixed(1) + ' m'
+    })
+    slider.value = Math.round(t*200)
+    clock.textContent = (2*t).toFixed(1) + ' s'
+    slider.setAttribute('aria-valuetext', `${clock.textContent}. Both races: top ${balls[0].distance.textContent}, bottom ${balls[1].distance.textContent}.`)
   }
-  const mark = (k) => {
-    for (const b of balls) {
-      const [from, far] = rounds[round][b.name], x = from + far * k / BEATS, y = b.y + R + 1
-      const g = add(marks, 'g', { class: 'ghost' })
-      add(g, 'circle', { cx: x, cy: b.y, r: R, style: `fill:${b.color};stroke:${b.color}` })
-      add(marks, 'path', { d: `M${x} ${y - 1}v13`, class: 'gap', style: `stroke:${b.color}` })
-      if (k) add(marks, 'path', { d: `M${x - far / BEATS} ${y + 6}H${x}`, class: 'gap', style: `stroke:${b.color};stroke-width:1.5` })
-    }
-  }
-  const ask = async () => {
-    const me = ++run, alive = () => me === run
-    phase = 'ask'
-    marks.replaceChildren()
-    verdict.classList.remove('on'); hint.classList.remove('on')
-    title.textContent = `Round ${round + 1} of ${rounds.length}`
-    note.textContent = 'Which ball is faster?'
-    picks.forEach((b) => { b.classList.remove('spare'); b.disabled = false })
-    next.classList.add('spare'); next.disabled = true
+  function play() {
+    const id = ++run
     place(0)
-    if (calm.matches) return
-    await wait(350)
-    for (let leg = 0; leg < 6 && alive(); leg++) {
-      await tween(TIME, linear, (t) => place(leg % 2 ? 1 - t : t), alive)
-      await wait(300)
-    }
+    tween(duration,linear,place,()=>run===id)
   }
-  const pick = async (choice) => {
-    if (phase !== 'ask') return
-    const me = ++run, alive = () => me === run, r = rounds[round], right = choice === r.answer
-    const keyboard = picks.some((b) => b.matches(':focus-visible'))
-    phase = 'replay'
-    picks.forEach((b) => { b.classList.add('spare'); b.disabled = true })
-    if (!calm.matches) note.textContent = 'Watch the gaps.'
-    const from = at
-    await tween(180 + 320 * from, inOut, (t) => place(from * (1 - t)), alive)
-    let beat = 0
-    await tween(TIME, linear, (t) => { place(t); while (beat <= BEATS && t >= beat / BEATS - 1e-6) mark(beat++) }, alive)
-    if (!alive()) return
-    phase = 'done'
-    score += right
-    gems[round].classList.add('seen')
-    gems[round].classList.toggle('right', right)
-    verdict.textContent = r.verdict
-    verdict.classList.add('on'); hint.classList.add('on')
-    const last = round === rounds.length - 1
-    note.textContent = right ? r.yes : r.no(choice)
-    if (last) title.textContent = `You got ${score} of ${rounds.length}`
-    next.textContent = last ? 'Play again' : 'Next round'
-    next.classList.remove('spare'); next.disabled = false
-    if (keyboard) next.focus()
-  }
-  picks.forEach((b) => b.addEventListener('click', () => pick(b.dataset.pick)))
-  next.addEventListener('click', () => {
-    const keyboard = next.matches(':focus-visible')
-    round = (round + 1) % rounds.length
-    if (!round) { score = 0; gems.forEach((g) => g.classList.remove('seen', 'right')) }
-    ask()
-    if (keyboard) picks[0].focus()
-  })
-
-  for (const b of balls) {
+  slider.addEventListener('input',()=>{ run++; place(Number(slider.value)/200) })
+  replay.addEventListener('click',play)
+  balls.forEach(({ball,metres})=>{
     let held
-    b.el.addEventListener('pointerdown', (e) => {
-      if (e.button || phase === 'replay') return
-      b.el.setPointerCapture(e.pointerId)
-      held = { x: locate(svg, e).x, at, moved: false, v: 0, when: e.timeStamp }
+    ball.addEventListener('pointerdown',e=>{
+      if (e.button) return
+      run++
+      held = {x:locate(svg,e).x,t:at,moved:false}
+      ball.setPointerCapture(e.pointerId)
     })
-    b.el.addEventListener('pointermove', (e) => {
+    ball.addEventListener('pointermove',e=>{
       if (!held) return
-      const far = rounds[round][b.name][1], dx = locate(svg, e).x - held.x
-      if (!held.moved && Math.abs(dx) < 5) return
-      if (!held.moved) { held.moved = true; run++; svg.classList.add('holding') }
-      const to = clamp(held.at + dx / far), dt = Math.max(1, e.timeStamp - held.when)
-      held.v = 0.6 * held.v + 0.4 * (to - at) / dt
-      held.when = e.timeStamp
-      place(to)
+      const dx = locate(svg,e).x - held.x
+      if (Math.abs(dx)>4) held.moved = true
+      if (held.moved) place(clamp(held.t + dx/(metres*unit)))
     })
-    const release = (e) => {
-      if (!held) return
-      const { moved, v, when } = held
-      held = null
-      svg.classList.remove('holding')
-      if (!moved) { if (e.type === 'pointerup') pick(b.name); return }
-      if (calm.matches || e.timeStamp - when > 60) return
-      // let go mid-swing and both balls roll on, slowing down and bouncing off the ends
-      const me = run
-      let speed = clamp(v, -0.003, 0.003), last = performance.now()
-      const glide = (now) => {
-        if (me !== run || held) return
-        const dt = Math.min(40, now - last)
-        last = now
-        let t = at + speed * dt
-        if (t < 0 || t > 1) { speed *= -0.45; t = clamp(t) }
-        speed *= 0.997 ** dt
-        place(t)
-        if (Math.abs(speed) > 0.00002) requestAnimationFrame(glide)
-      }
-      requestAnimationFrame(glide)
-    }
-    b.el.addEventListener('pointerup', release)
-    b.el.addEventListener('pointercancel', release)
-  }
-  place(0)
-  title.textContent = `Round 1 of ${rounds.length}`
-  next.classList.add('spare'); next.disabled = true
-  whenSeen(fig, () => { if (!run) ask() })
+    ball.addEventListener('pointerup',()=>{ if (held && !held.moved) play(); held = null })
+    ball.addEventListener('pointercancel',()=>{held=null})
+  })
+  place(1)
+  whenSeen(fig, () => { if (!run) play() })
 }
 
-/* CoTran: the model tries, a compiler and a comparison check the result, and it tries again. */
+/* A literal translation compiles but fails on the same input. */
 {
-  const fig = $('#fig-code'), note = $('[data-note]', fig), expr = $('[data-expr]', fig), go = $('[data-act]', fig)
-  const attempt = $('[data-attempt]', fig), compiles = $('[data-compiles]', fig), matches = $('[data-matches]', fig)
-  const rows = [...fig.querySelectorAll('tbody tr')]
-  const attempts = [
-    { code: 'n // 2;', java: null, note: 'Java reads // as the start of a comment.' },
-    { code: 'n / 2;', java: ['4', '2', '−2'], note: 'Java rounds −2.5 up. Python rounds it down.' },
-    { code: 'Math.floorDiv(n, 2);', java: ['4', '2', '−3'], note: 'Now the Java behaves like the Python.' },
-  ]
-  let at = 0, job = 0, touched = false
-
-  const write = (code) => {
-    const i = code.indexOf('//')
-    expr.textContent = i < 0 ? code : code.slice(0, i)
-    if (i >= 0) { const c = document.createElement('i'); c.textContent = code.slice(i); expr.append(c) }
+  const fig = $('#fig-code'), go = $('[data-act]',fig)
+  const original = new Map()
+  for (const selector of ['[data-version]', '[data-expr]', '[data-result]', '[data-note]', '.explain', '[data-act]']) {
+    const el = $(selector, fig)
+    original.set(el, el.textContent)
   }
-  const mark = (el, state, text) => { el.dataset.state = state; el.textContent = text }
-
-  const show = async (k, quick = calm.matches) => {
-    const me = ++job, a = attempts[k]
-    const pause = async (ms) => { if (!quick) await wait(ms); return me === job }
-    at = k
-    attempt.textContent = `Java, attempt ${k + 1}`
-    go.textContent = k < 2 ? 'Try again' : 'Start over'
-    mark(compiles, 'wait', 'Checking')
-    mark(matches, 'wait', 'Waiting')
-    for (const r of rows) { r.dataset.state = 'wait'; r.cells[2].textContent = '' }
-    note.textContent = k ? 'The model tries again.' : 'The model writes a first try.'
-    if (!quick) {
-      expr.classList.add('typing')
-      write('')
-      for (let i = 1; i <= a.code.length; i++) {
-        write(a.code.slice(0, i))
-        if (!(await pause(34))) return
-      }
-      if (!(await pause(450))) return
+  go.addEventListener('click', () => {
+    const fixed = fig.classList.toggle('fixed')
+    if (!fixed) {
+      original.forEach((text, el) => { el.textContent = text })
+      return
     }
-    write(a.code)
-    expr.classList.remove('typing')
-    mark(compiles, a.java ? 'yes' : 'no', a.java ? 'Yes' : 'No')
-    if (!a.java) mark(matches, 'wait', 'Can’t run it')
-    else {
-      mark(matches, 'wait', 'Checking')
-      for (const [i, r] of rows.entries()) {
-        if (!(await pause(380))) return
-        r.cells[2].textContent = a.java[i]
-        r.dataset.state = a.java[i] === r.cells[1].textContent ? 'yes' : 'no'
-      }
-      if (!(await pause(300))) return
-      mark(matches, k === 2 ? 'yes' : 'no', k === 2 ? 'Yes' : 'No')
-    }
-    note.textContent = a.note
-  }
-  go.addEventListener('click', () => { touched = true; show((at + 1) % 3) })
-  if (calm.matches) show(2)
-  else {
-    show(0, true)
-    whenSeen(fig, async () => {
-      for (const k of [1, 2]) {
-        await wait(k === 1 ? 3200 : 5600)
-        if (touched) return
-        show(k)
-      }
-    })
-  }
+    $('[data-version]',fig).textContent = 'Revised Java translation'
+    $('[data-expr]',fig).textContent = 'players[players.length - 1]'
+    $('[data-result]',fig).textContent = 'Serena'
+    $('[data-note]',fig).textContent = 'Same result'
+    $('.explain',fig).textContent = 'Java counts from zero. With three players, the last spot is 3 − 1 = 2. Both programs now return Serena.'
+    go.textContent = 'Show first attempt'
+  })
 }
