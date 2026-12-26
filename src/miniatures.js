@@ -15,12 +15,13 @@ const motifs = {
   factory: line('M7 77H93M13 77V50H87V77M23 50V44H77V50')+repeat(4,i=>line(`M${16+i*20} 48l1 -29h4l1 29`))+repeat(17,i=>line(`M${18+i*4} 56v15`)),
   noise: repeat(15,i=>`<ellipse cx="50" cy="50" rx="18" ry="42" transform="rotate(${i*12} 50 50)"/>`),
   moon: disc(50,50,35)+repeat(14,i=>{const y=28-i*4,x=Math.sqrt(31**2-y**2);return line(`M${50-x} ${50+y}h${x*1.2}` )})+disc(70,23,5),
+  paper: line('M24 12H64L78 26V88H24ZM64 12V26H78M33 38H69M33 46H69M33 54H56')+disc(40,72,6)+disc(60,72,6)+line('M46 72H54'),
   Tennis: line('M10 25H90V75H10ZM10 31H90M10 69H90M50 20V80M25 31V69M75 31V69M25 50H75')+disc(64,39,3),
   Basketball: line('M10 25H90V75H10ZM50 25V75M10 42H26V58H10M90 42H74V58H90M10 30C45 30 45 70 10 70M90 30C55 30 55 70 90 70')+disc(50,50,7)+disc(26,50,5)+disc(74,50,5),
 }
 
 export function print(item, number) {
-  const book = item.kind === 'Book', album = item.kind === 'Record'
+  const book = item.kind === 'Book' || item.kind === 'Research', album = item.kind === 'Record'
   if (item.kind === 'Film') {
     // A tiny graph for combinatorics and a timeline that circles back to the diner.
     const mark = item.title === 'Good Will Hunting'

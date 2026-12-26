@@ -185,7 +185,8 @@ function show(n,pinned){
   const label = music
     ? `<svg width="10" height="12" viewBox="0 0 10 12" aria-hidden="true"><path fill="currentColor" d="M1 1L9 6 1 11Z"/></svg>${entry.link} ↗`
     : `${entry.link} ↗`
-  const action = `<a href="${entry.url}" ${entry.url.startsWith('#')?'':'target="_blank" rel="noopener noreferrer"'} ${music ? `aria-label="Open ${entry.link} on Spotify" title="Open on Spotify"` : ''}>${label}</a>`
+  const papers = entry.links && `<div class="papers">${entry.links.map(([name,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${name} ↗</a>`).join('')}</div>`
+  const action = papers ? '<span></span>' : `<a href="${entry.url}" ${entry.url.startsWith('#')?'':'target="_blank" rel="noopener noreferrer"'} ${music ? `aria-label="Open ${entry.link} on Spotify" title="Open on Spotify"` : ''}>${label}</a>`
   preview.style.top = ''
   preview.style.left = ''
   preview.className = 'paper-preview floating'+(pinned?' pinned':'')+(right?' right':'')
@@ -196,6 +197,7 @@ function show(n,pinned){
       ${n===vinyl && !calm.matches ? '<em>Drag the vinyl to spin</em>':''}</div>
     </div>${note ? `<p class="shelf-note">${note}</p>` : ''}
     ${pair ? `<button class="see-also">See also · ${pair.title} →</button>` : ''}
+    ${papers || ''}
     <div class="actions${music?' listen':''}">${action}${pinned ? `
       <button data-back aria-label="Previous item">←</button><button data-next aria-label="Next item">→</button>` : ''}</div>
     ${pinned ? '<button data-close aria-label="Close details">×</button>' : ''}`

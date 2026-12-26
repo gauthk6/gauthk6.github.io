@@ -96,7 +96,7 @@
 .floating:not(.pinned) { padding:15px 22px; width:max-content; max-width:36vw; }
 .floating:not(.pinned) .shelf-title { gap:16px; }
 @media(min-width:851px) {
-  .shelf-frame::before { content:''; position:absolute; bottom:calc(100% - 1px); left:0; width:100%; height:45%; background:linear-gradient(#21191100,#211911b0),url('/images/shelf.webp') top / 100% 800%; transform:scaleY(-1); }
+  .shelf-frame::before { content:''; position:absolute; bottom:calc(100% - 40px); -webkit-mask-image:linear-gradient(transparent,#000 40px); mask-image:linear-gradient(transparent,#000 40px); left:0; width:100%; height:45%; background:linear-gradient(#21191100,#211911b0),url('/images/shelf.webp') top / 100% 800%; transform:scaleY(-1); }
 }
 @media(max-width:850px) {
   .identity { grid-template-columns:1fr; padding:22px 5vw 0; }
@@ -106,7 +106,7 @@
   .identity .links { justify-content:start; gap:22px; margin-top:8px; }
   .shelf-frame,.photo::after { width:max(100%,94svh); }
   .photo { padding-top:max(218px,min(34.16svh,100svh - 70.04vw)); }
-  .shelf-frame::before { content:''; position:absolute; bottom:calc(100% - 1px); left:0; width:100%; height:60%; background:linear-gradient(#21191100,#211911b0),url('/images/shelf.webp') top / 100% 800%; transform:scaleY(-1); }
+  .shelf-frame::before { content:''; position:absolute; bottom:calc(100% - 40px); -webkit-mask-image:linear-gradient(transparent,#000 40px); mask-image:linear-gradient(transparent,#000 40px); left:0; width:100%; height:60%; background:linear-gradient(#21191100,#211911b0),url('/images/shelf.webp') top / 100% 800%; transform:scaleY(-1); }
 }
 @media(max-width:700px) {
   .paper-preview.floating { background:var(--paper); }
@@ -157,3 +157,8 @@
 .listen a { min-height:44px; }
 .shelf-title + .listen { margin-top:12px; padding-top:5px; border-top:1px solid #8a674333; }
 .floating:not(.pinned) .actions:not(.listen) a { padding:7px 0 3px; }
+
+/* The research notebook opens to both papers. */
+.papers { display:grid; justify-items:start; margin-top:4px; color:#834124; }
+.papers a { display:inline-flex; align-items:center; min-height:44px; font-size:.95rem; }
+.papers + .actions:not(:has(button)) { display:none; }

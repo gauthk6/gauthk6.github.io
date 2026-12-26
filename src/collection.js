@@ -16,6 +16,7 @@ export const outlines = [
   '617,945 657,938 766,955 744,1093 594,1086 591,1050',
   '1200,727 1257,701 1266,680 1298,653 1336,641 1365,646 1395,665 1410,706 1443,714 1460,735 1438,778 1400,811 1386,838 1330,845 1276,833 1264,815 1220,776',
   '1672,486 1640,505 1606,539 1576,587 1560,643 1558,696 1573,759 1605,817 1646,862 1672,886',
+  '907,910 910,887 939,882 1310,849 1325,860 1542,1062 1539,1115 1210,1171 1087,1171 1080,1150',
   '1207,359 1240,319 1293,280 1350,255 1413,243 1474,247 1536,266 1598,304 1645,354 1672,402 1672,485 1621,522 1584,575 1562,632 1557,695 1569,746 1510,769 1452,773 1460,730 1412,703 1399,670 1361,641 1308,646 1271,676 1256,701 1235,700 1191,641',
 ]
 
@@ -49,6 +50,10 @@ export const collection = [
   film('Good Will Hunting','Gus Van Sant',1997,'A few weeks before I saw this, I’d solved one of Will’s blackboard problems in combinatorics. Made me feel smart.','good-will-hunting'),
   {kind:'Sport', title:'Tennis', note:'I peaked in high school.', link:'Federer vs. Nadal · AO 2017',url:'https://www.youtube.com/watch?v=9gUvgm23qMU'},
   {kind:'Sport', title:'Basketball', by:'Golden State Warriors', note:'Full-time Steph Curry enthusiast.', link:'BANG! BANG!',url:'https://www.youtube.com/watch?v=uC0VY3EeBnA'},
+  {kind:'Research', title:'Papers', note:'One tests what AI models understand about physics. The other teaches one to translate code.', ink:'#1d2938', motif:'paper', links:[
+    ['World models · ACL 2025','https://arxiv.org/abs/2506.21876'],
+    ['CoTran · ECAI 2024','https://arxiv.org/abs/2306.06755'],
+  ]},
 ]
 
 // The two books answer each other from opposite ends of the row.

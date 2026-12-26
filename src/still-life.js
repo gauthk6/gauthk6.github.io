@@ -14,7 +14,7 @@ const cuts = {
   12:'M617 945L630 946 636 939 749 947 753 951 766 954 745 1094 730 1093 724 1100 603 1092 595 1085 586 1081Z',
   13:'M1262 749C1242 686 1299 631 1348 643Q1424 656 1406 750Q1344 770 1262 749Z',
 }
-const hinge = [[282,851],[385,852],[493,852],[584,850],[667,850],[867,850],[921,850],[980,850],[1049,850],[1104,850],[1153,850],[505,1026],[671,1020],[1333,714],[1672,679],[1427,523]]
+const hinge = [[282,851],[385,852],[493,852],[584,850],[667,850],[867,850],[921,850],[980,850],[1049,850],[1104,850],[1153,850],[505,1026],[671,1020],[1333,714],[1672,679],[1225,1010],[1427,523]]
 const linear = (s,a,b) => a+(b-a)*s
 export function diorama(svg, texture, prefix) {
   const defs = add(svg,'defs')
@@ -108,8 +108,8 @@ export function diorama(svg, texture, prefix) {
       dy=-134
       rot=-34+steer*20
       dx=-13
-    } else if(n===14) {
-      // Keep the original partial ball exactly in place. Only catch the light.
+    } else if(n===14 || n===15) {
+      // Keep the partial ball and the notebook exactly in place. Only catch the light.
       shine.setAttribute('opacity',t*.86)
       shade.setAttribute('opacity',0)
       return
