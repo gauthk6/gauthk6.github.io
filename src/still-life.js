@@ -40,7 +40,7 @@ export function diorama(svg, texture, prefix) {
     const body = add(group,'g')
     paint(body,mask)
     const shine = add(body,'path',{d:path,fill:url('foil')})
-    return {n,group,body,shade,shine,vacancy,lift:spring(0,250,23)}
+    return {n,group,body,shade,shine,vacancy,lift:spring(0,460,34)}
   })
   // Extend a short, unlettered strip of felt into the hidden underside.
   // The shade ramps up toward the bottom so the texture joins in shadow.
@@ -85,7 +85,7 @@ export function diorama(svg, texture, prefix) {
     const xs = points.split(' ').map(p=>Number(p.split(',')[0]))
     return [Math.min(...xs),Math.max(...xs)]
   })
-  let cue = -1
+  let cue = -1, passing = -1
   let selected = -1, hover = -1, angle = 0, drag, speed = 0
   function render({n,lift,group,body,shade,vacancy,shine}) {
     const t = clamp(lift.x,0,1.1)
@@ -150,7 +150,7 @@ export function diorama(svg, texture, prefix) {
     const pair = companion.get(hover<0 ? selected : hover)
     for (const {n,lift} of parts) {
       const tease = cue===n ? (n===6 ? .57 : .42) : cue===6 && (n===5 || n===7) ? .06 : 0
-      const subtle = calm.matches ? 0 : Math.max(tease,nearby[n] || 0,n===pair ? .23 : 0)
+      const subtle = calm.matches ? 0 : Math.max(tease,n===passing ? .45 : 0,nearby[n] || 0,n===pair ? .23 : 0)
       lift.to = n===hover ? 1 : n===selected ? .75 : subtle
     }
     wake()
@@ -193,7 +193,12 @@ export function diorama(svg, texture, prefix) {
     turntable,
     approach,
     tease(n) { cue=n; update() },
-    point(n,direction) { hover=n;pointer.to=direction;update() },
+    pass(n) {
+      if(passing===n) return
+      passing=n
+      update()
+    },
+    point(n,direction) { passing=-1;hover=n;pointer.to=direction;update() },
     select(n) { selected=n;hover=-1;pointer.to=0;update() },
   }
 }

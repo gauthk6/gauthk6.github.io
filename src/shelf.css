@@ -12,7 +12,7 @@
 .foil span { font: .066em var(--mono); }
 .foil svg { width:83%; height:70%; }
 .cloth .foil { box-shadow:inset 4px 0 4px #11080066,inset 7px 0 #ffffff13,inset 8px 0 #0003; }
-.lp { position:absolute; inset:2%; border-radius:50%; background:repeating-radial-gradient(#141311 0 1px,#252220 1px 2px); transform:translateX(64%); animation:slide-out .8s var(--ease); }
+.lp { position:absolute; inset:2%; border-radius:50%; background:repeating-radial-gradient(#141311 0 1px,#252220 1px 2px); transform:translateX(64%); animation:slide-out .36s var(--ease); }
 .lp::before,.lp::after { content:''; position:absolute; inset:0; border-radius:50%; background:repeating-conic-gradient(from 20deg,transparent 0 20deg,#fff3 50deg,transparent 75deg 180deg); }
 .lp::after { inset:32%; background:radial-gradient(circle,#e8d8b9 0 6%,transparent 7%),linear-gradient(80deg,var(--dye) 60%,#edce8e 60%); animation:revolve 9s linear infinite; }
 @keyframes revolve { to {transform:rotate(360deg)} }
@@ -34,8 +34,15 @@
 .shelf-tip { width:max-content; }
 .shelf-key { position:absolute; left:var(--gutter); top:-100px; z-index:4; color:var(--ink); background:var(--paper); padding:0 14px; }
 .shelf-key:focus-visible { top:12px; }
-.paper-preview { position:absolute; left:var(--gutter); top:51%; width:38vw; max-width:650px; z-index:2; transform:translateY(-50%); pointer-events:none; animation:unfold .2s var(--ease); }
-@keyframes unfold { from {opacity:0; margin-top:6px;} }
+.paper-preview { position:absolute; left:var(--gutter); top:51%; width:38vw; max-width:650px; z-index:2; transform:translateY(-50%); pointer-events:none; animation:unfold .14s var(--ease); }
+@keyframes unfold { from {opacity:.65; translate:0 4px;} }
+@media (prefers-reduced-motion:no-preference) {
+  .floating:not(.pinned) .mini { animation:place-item .19s var(--ease); }
+  .floating:not(.pinned) .shelf-title > div:last-child,
+  .floating:not(.pinned) .shelf-note { animation:settle-copy .13s var(--ease); }
+}
+@keyframes place-item { from { transform:translateY(4px) rotate(-4deg) scale(.96); } }
+@keyframes settle-copy { from { opacity:.78; transform:translateY(2px); } }
 .paper-preview.floating { pointer-events:auto; }
 .shelf-title { display:flex; gap:2vw; align-items:center; }
 .shelf-title .mini { font-size:clamp(64px,7.6vw,145px); flex:0 0 1.68em; }

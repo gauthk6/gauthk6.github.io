@@ -101,10 +101,13 @@ const hits = outlines.map((points,n)=>{
     if (e.pointerType==='touch' || e.buttons || zooming) return
     clearTimeout(dismissTimer)
     if(active<0 && hovered>=0 && hovered!==n && headingForCard(e)){
-      dismissTimer = setTimeout(()=>pointAtHit(e),240)
+      // Start the lift immediately, keeping the current card reachable in transit.
+      scene.pass(n)
+      dismissTimer = setTimeout(()=>pointAtHit(e),175)
     } else pointAtHit(e)
   })
   hit.addEventListener('pointerleave',()=>{
+    scene.pass(-1)
     if(active<0 && hovered>=0) scheduleDismiss()
     else clearHover()
   })
