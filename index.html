@@ -27,15 +27,7 @@
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <link rel="preload" as="image" href="/images/shelf.webp" imagesrcset="/images/shelf-900.webp 900w, /images/shelf.webp 1672w" imagesizes="100vw" fetchpriority="high" />
     <link rel="stylesheet" href="/src/style.css" />
-    <script>
-      // Start with the photo closed so it can open; undone after 4s in case the main script never runs.
-      let seen = false
-      try { seen = sessionStorage.getItem('shelf-opened') === '1' } catch {}
-      if (!seen && !location.hash && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        document.documentElement.classList.add('opening')
-        setTimeout(() => document.documentElement.classList.remove('opening'), 4000)
-      }
-    </script>
+    <link rel="stylesheet" href="/src/shelf.css" />
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
@@ -255,26 +247,21 @@
 
     <header class="hero" id="top">
       <div class="stage">
-        <!-- The hero is two layers with identical geometry. The photo layer sits on top and is
-             clipped at --edge, so the name changes from ink to cream exactly where the photo begins. -->
-        <div class="layer paper">
+        <div class="identity">
           <nav aria-label="Main">
             <a href="#work">Work</a>
             <a href="#about">About</a>
-            <a href="#contact">Contact</a>
           </nav>
-          <h1><span>Gautham</span> <span>Kishore</span></h1>
-          <div class="intro">
-            <p class="role">Member of Technical Staff at <a href="https://www.bodhiumlabs.com/">Bodhium Labs</a></p>
-            <ul class="links">
-              <li><a href="mailto:gauthk6@gmail.com">Email</a></li>
-              <li><a href="https://github.com/gauthk6">GitHub</a></li>
-              <li><a href="https://www.linkedin.com/in/gauthk6/">LinkedIn</a></li>
-              <li><a href="https://scholar.google.com/citations?user=H1P1W_cAAAAJ&amp;hl=en">Scholar</a></li>
-            </ul>
-          </div>
+          <h1>Gautham Kishore</h1>
+          <p class="role">Member of Technical Staff at <a href="https://www.bodhiumlabs.com/">Bodhium Labs</a></p>
+          <ul class="links">
+            <li><a href="mailto:gauthk6@gmail.com">Email</a></li>
+            <li><a href="https://github.com/gauthk6">GitHub</a></li>
+            <li><a href="https://www.linkedin.com/in/gauthk6/">Linkedin</a></li>
+            <li><a href="https://scholar.google.com/citations?user=H1P1W_cAAAAJ&amp;hl=en">Scholar</a></li>
+          </ul>
         </div>
-        <div class="layer photo">
+        <div class="photo">
           <img
             src="/images/shelf.webp"
             srcset="/images/shelf-900.webp 900w, /images/shelf.webp 1672w"
@@ -282,10 +269,6 @@
             width="1672" height="1171" fetchpriority="high"
             alt="A shelf with books, records, two film tickets, a tennis ball, a basketball and a research notebook"
           />
-          <div class="echo" aria-hidden="true" data-nosnippet>
-            <div class="nav"><span>Work</span><span>About</span><span>Contact</span></div>
-            <div class="h1"><span>Gautham</span> <span>Kishore</span></div>
-          </div>
         </div>
       </div>
     </header>
@@ -356,26 +339,8 @@
           <div>
             <h2 id="about-title">About</h2>
             <p class="lead">I’m Gautham. I live in San Francisco and studied math and computer science at UC San Diego.</p>
-            <p>I captained my high school tennis team, which might explain the racket demo. I also play basketball and root for the Warriors and the 49ers.</p>
+            <p>hit me up if you're down to run tennis</p>
           </div>
-        </div>
-      </section>
-
-      <section class="off wrap" aria-labelledby="off-title">
-        <h2 id="off-title">A few favorites</h2>
-        <div class="trio">
-          <figure>
-            <img src="/images/music-800.webp" srcset="/images/music-800.webp 800w, /images/music.webp 1448w" sizes="(max-width: 800px) 100vw, 32vw" width="1448" height="1086" loading="lazy" alt="A row of records beside a turntable" />
-            <figcaption><h3>Music</h3><p>Channel Orange, Is This It, Modern Vampires of the City</p></figcaption>
-          </figure>
-          <figure>
-            <img src="/images/film-800.webp" srcset="/images/film-800.webp 800w, /images/film.webp 1448w" sizes="(max-width: 800px) 100vw, 32vw" width="1448" height="1086" loading="lazy" alt="Film stills and two ticket stubs, for Pulp Fiction and Good Will Hunting" />
-            <figcaption><h3>Film</h3><p>Pulp Fiction, Good Will Hunting, Andhadhun</p></figcaption>
-          </figure>
-          <figure>
-            <img src="/images/books-800.webp" srcset="/images/books-800.webp 800w, /images/books.webp 1448w" sizes="(max-width: 800px) 100vw, 32vw" width="1448" height="1086" loading="lazy" alt="A stack of five books on a wooden desk" />
-            <figcaption><h3>Books</h3><p>The Stranger, Shoe Dog, Man’s Search for Meaning</p></figcaption>
-          </figure>
         </div>
       </section>
     </main>
@@ -385,7 +350,7 @@
         <div class="mail"><a href="mailto:gauthk6@gmail.com">gauthk6@gmail.com</a><button type="button" data-copy="gauthk6@gmail.com" aria-live="polite">Copy address</button></div>
         <ul class="links">
           <li><a href="https://github.com/gauthk6">GitHub</a></li>
-          <li><a href="https://www.linkedin.com/in/gauthk6/">LinkedIn</a></li>
+          <li><a href="https://www.linkedin.com/in/gauthk6/">Linkedin</a></li>
           <li><a href="https://scholar.google.com/citations?user=H1P1W_cAAAAJ&amp;hl=en">Scholar</a></li>
           <li><a href="#top">Back to top <span aria-hidden="true">↑</span></a></li>
         </ul>
